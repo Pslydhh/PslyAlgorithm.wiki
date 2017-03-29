@@ -13,6 +13,7 @@ Welcome to the PslyAlgorithm wiki!
 			} catch (InterruptedException e) {
 				// TODO Auto-generated catch block
 				e.printStackTrace();
+                                return;
 			}
 	    }
 }</code></pre>
