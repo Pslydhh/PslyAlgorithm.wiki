@@ -1,1 +1,1 @@
-Welcome to the PslyAlgorithm wiki!kkk
+Welcome to the PslyAlgorithm Wiki
