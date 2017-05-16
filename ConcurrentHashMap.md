@@ -183,6 +183,103 @@ when first thread into initTable,then it convert sizeCtl to a negative number(-1
 and the second/third/fourth threads..will yield directly or begin to yield after the failure of the competition.
 And the most important is that other threads will just Waiting for the only thread until it completes the task...
 the only thread Locked the work of other threads.
-when the only thread complete its work, it set the table, and set the sizeCtl, note that the value of sizeCtl is three quarters of the current table length.
+when the only thread complete its work, it set the table, and set the sizeCtl, note that the value of sizeCtl is three quarters of the current table length. then it back to the outer for loop, and take a loop again.
 
+so we keep looking at this loop:
+<pre></code>
+            else if ((f = tabAt(tab, i = (n - 1) & hash)) == null) {
+                if (casTabAt(tab, i, null, new Node<K,V>(hash, key, value, null)))
+                    break;                   // no lock when adding to empty bin
+            }
+</code></pre>
+now, we have initlize the table properly, so we can take the entry from the table array.
+we just take the hash value & the (length - 1)(a perfect all-bit-in-1 value), thus get the corresponding slot.
+We first deal with the null logic(After all if it is null, then we have no more things to do, the principle here should be simple things put in front). We put our new key, the new value, the new hash into the table i position through CAS operation(It can correctly handle several CAS competition conditions based on the return value). if success, we done.
 
+else it take a loop again, and it will get a Node(key/value). so let's we look at the third case:
+<pre></code>
+           else if ((fh = f.hash) == MOVED)
+                tab = helpTransfer(tab, f);
+</code></pre>
+the helpTransfer logic is a big one, so let's skip it now ,and then back to look at it closely.
+the fourth case:
+<pre></code>
+            else {
+                V oldVal = null;
+                synchronized (f) {
+                    if (tabAt(tab, i) == f) {
+                        if (fh >= 0) {
+                            binCount = 1;
+                            for (Node<K,V> e = f;; ++binCount) {
+                                K ek;
+                                if (e.hash == hash &&
+                                    ((ek = e.key) == key ||
+                                     (ek != null && key.equals(ek)))) {
+                                    oldVal = e.val;
+                                    if (!onlyIfAbsent)
+                                        e.val = value;
+                                    break;
+                                }
+                                Node<K,V> pred = e;
+                                if ((e = e.next) == null) {
+                                    pred.next = new Node<K,V>(hash, key,
+                                                              value, null);
+                                    break;
+                                }
+                            }
+                        }
+                        else if (f instanceof TreeBin) {
+                            Node<K,V> p;
+                            binCount = 2;
+                            if ((p = ((TreeBin<K,V>)f).putTreeVal(hash, key,
+                                                           value)) != null) {
+                                oldVal = p.val;
+                                if (!onlyIfAbsent)
+                                    p.val = value;
+                            }
+                        }
+                    }
+                }
+                if (binCount != 0) {
+                    if (binCount >= TREEIFY_THRESHOLD)
+                        treeifyBin(tab, i);
+                    if (oldVal != null)
+                        return oldVal;
+                    break;
+                }
+            }
+</code></pre>
+we first lock the node f, and then verify that the current location is f ? if no, we just exit and take a loop again.
+if it's true, this node has been locked by us. the next step is we must put the key/value into the slot(datastrucs).
+ConcurrentHashMap divides the node into two categories, linked list nodes, and non-linked nodes.
+**The linked list nodes' hashCode is greater than or equal to 0(because the value is get from &HASH_BITS(0x7fffffff)).**
+**The non-linked list nodes' hashCode is less than 0, and its' value is fixed(MOVED(-1) for forwarding nodes TREEBIN(-2) for roots of trees RESERVED(-3) for transient reservations ).**
+
+We track this list to see if there is a match with the entry entry, or to the tail node.
+<pre><code>
+                    if (fh >= 0) {
+                            binCount = 1;
+                            for (Node<K,V> e = f;; ++binCount) {
+                                K ek;
+                                if (e.hash == hash &&
+                                    ((ek = e.key) == key ||
+                                     (ek != null && key.equals(ek)))) {
+                                    oldVal = e.val;
+                                    if (!onlyIfAbsent)
+                                        e.val = value;
+                                    break;
+                                }
+                                Node<K,V> pred = e;
+                                if ((e = e.next) == null) {
+                                    pred.next = new Node<K,V>(hash, key,
+                                                              value, null);
+                                    break;
+                                }
+                            }
+                        }
+</code></pre>
+if has a match, wo update the value according to the onlyIfAbsent variable. else we just add a node to the list tail, and it become the tail node.
+
+both case, the putVal operation has done(break).
+
+let's see the other case, the slot node is TREEBIN, this means that the nodes has been contructed into a tree
