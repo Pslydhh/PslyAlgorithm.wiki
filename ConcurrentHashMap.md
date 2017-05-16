@@ -317,3 +317,14 @@ and we can see binCount is 2 fixed in the tree nodes case, and it is the lookup 
 **this is the beginning of every tree. A enough lookup times on a single slot is the reason for the existence of the tree**
 
 and then, we return the oldVal, and we just exit the outer loop.
+
+then we reach the end of putVal:
+<pre><code>
+        addCount(1L, binCount);
+        return null;
+</code></pre>
+
+this means that if the entry has exits, we won't reach here, and we already return the old value.
+if we reach here, implies the there is no entry match the key, then add one to the total count of entrys, return null.
+
+
