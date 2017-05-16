@@ -327,4 +327,6 @@ then we reach the end of putVal:
 this means that if the entry has exits, we won't reach here, and we already return the old value.
 if we reach here, implies the there is no entry match the key, then add one to the total count of entrys, return null.
 
+thus, the operation putVal has been explored.
 
+then let's explore the transfer function
