@@ -313,4 +313,5 @@ the next step is:
 </code></pre>
 it is follow the both linked nodes and tree nodes logic unit.
 and we can see binCount is 2 fixed in the tree nodes case, and it is the lookup times in the linked nodes case.
-so if the binCount is greater than or equals to TREEIFY_THRESHOLD(8), we transform from the list into a redBlack tree!
+**so if the binCount is greater than or equals to TREEIFY_THRESHOLD(8), we transform from the list into a redBlack tree!**
+**this is the beginning of every tree. A single lookup on a single slot is the reason for the existence of the tree**
