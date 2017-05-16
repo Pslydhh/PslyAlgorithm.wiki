@@ -282,4 +282,35 @@ if has a match, wo update the value according to the onlyIfAbsent variable. else
 
 both case, the putVal operation has done(break).
 
-let's see the other case, the slot node is TREEBIN, this means that the nodes has been contructed into a tree
+let's see the other case, the slot node is TREEBIN, this means that the nodes in this slot has been contructed into a tree.
+<pre></code>
+                     else if (f instanceof TreeBin) {
+                            Node<K,V> p;
+                            binCount = 2;
+                            if ((p = ((TreeBin<K,V>)f).putTreeVal(hash, key,
+                                                           value)) != null) {
+                                oldVal = p.val;
+                                if (!onlyIfAbsent)
+                                    p.val = value;
+                            }
+                        }
+</code></pre>
+this moment, we just call the putTreeVal method of the TreeBin slot node. And we update the corresponding value according to the onlyIfAbsent variable and the return value of putTreeVal method(if the return value isn't null, means that the entry(Key/Value) already exits before.(For the same reason, we also skipped putTreeVal).
+
+now, There is no third case, why? I means RESERVED(node)(MOVED node has been processed before).
+Because the RESERVED(node) is reserved for compute interface that related to functional programming.
+so let's skip it too.
+
+the next step is:
+<pre><code>
+                if (binCount != 0) {
+                    if (binCount >= TREEIFY_THRESHOLD)
+                        treeifyBin(tab, i);
+                    if (oldVal != null)
+                        return oldVal;
+                    break;
+                }
+</code></pre>
+it is follow the both linked nodes and tree nodes logic unit.
+and we can see binCount is 2 fixed in the tree nodes case, and it is the lookup times in the linked nodes case.
+so if the binCount is greater than or equals to TREEIFY_THRESHOLD(8), we transform from the list into a redBlack tree!
