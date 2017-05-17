@@ -424,6 +424,7 @@ then we look closer at the rest logic(we have update the baseCount or counterCel
 
 so, if the count of entrys is greater than or equals to sizeCtl(three quarters of the slots) & the table is not null & the length is less than MAXIMUM_CAPACITY(1<<30). then we compute the rs(resizeStamp).
 <pre><code>
+    int rs = resizeStamp(n);
     static final int resizeStamp(int n) {
         return Integer.numberOfLeadingZeros(n) | (1 << (RESIZE_STAMP_BITS - 1));
     }
@@ -440,4 +441,5 @@ so, if the count of entrys is greater than or equals to sizeCtl(three quarters o
         return n;
     }
 </code></pre>
-
+the RESIZE_STAMP_BITS is 16.so here we just got a value the(rs) low 16bit is 1 and add the number(1-27) of zeros of the leading of n.
+And I found some extra errors in the code!
