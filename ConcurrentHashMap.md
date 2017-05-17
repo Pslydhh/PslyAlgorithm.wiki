@@ -399,7 +399,7 @@ this case, the code follow is :
 if we put the entry just through 0 or 1 iterations, just return and no need for sumCount.
 else we just sum the all value in the counterCells and baseCount.Then we use this variable to count the current total number.
 
-then we look closer at the rest logic(we have update the baseCount or counterCells:
+then we look closer at the rest logic(we have update the baseCount or counterCells), we will doubled the table capacity when the size is greater than three quarters of the table capacity:
 <pre><code>
         if (check >= 0) {
             Node<K,V>[] tab, nt; int n, sc;
@@ -443,3 +443,11 @@ so, if the count of entrys is greater than or equals to sizeCtl(three quarters o
 </code></pre>
 the RESIZE_STAMP_BITS is 16.so here we just got a value the(rs) low 16bit is 1 and add the number(1-27) of zeros of the leading of n.
 And I found some extra errors in the code!
+
+at first, sc is greater than 0, so it execute this codes:
+<pre><code>
+        else if (U.compareAndSwapInt(this, SIZECTL, sc,(rs << RESIZE_STAMP_SHIFT) + 2))
+              transfer(tab, null);
+</code></pre>
+thus, sizeCtl is the low 32bit is 1 and the low 16bits is 2，if we take the low16bits as count of resizers, then it is 
+2*16 - 1.
