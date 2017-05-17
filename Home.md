@@ -1,1 +1,1 @@
-Welcome to the PslyAlgorithm Wiki!
+Welcome
