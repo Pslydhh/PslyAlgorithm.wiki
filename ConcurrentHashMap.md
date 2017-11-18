@@ -590,3 +590,4 @@ then, we look at the most interesting, the most difficult, and the most importan
         }
     }
 </pre></code>
+This code is extremely elegant in partitioning the entire table, allowing multiple threads to migrate data concurrently to the next table, while ensuring consistency. Those who see the migration data at the moment will join in the assistance, and complete the last piece of data migration thread, which is responsible for reconfiguring table to nextTab.
