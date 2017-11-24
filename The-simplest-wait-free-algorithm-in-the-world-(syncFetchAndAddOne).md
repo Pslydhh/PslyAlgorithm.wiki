@@ -55,7 +55,7 @@ public class WaitFreeAtomic {
 	private static final Object valueBase;
 	private static final long valueObjOffset;
 
-	final static ThreadObj getThreadObj(int i) {
+	final static ThreadObj getThreadObj(long i) {
 		return (ThreadObj) UNSAFE.getObjectVolatile(threadObjs, ((long) i << ASHIFT) + ABASE);
 	}
 
@@ -138,7 +138,7 @@ public class WaitFreeAtomic {
 		
 		private final int assistStep;
 		private int steps;
-		private int index;
+		private long index;
 	}
 	
 	private static class ValueObj {
@@ -161,7 +161,7 @@ public class WaitFreeAtomic {
 	//         atomic: 从(null, false)更新为(valueObj, true)来更新状态的同时传递value      //对应线程通过isFinish判定操作已完成。
 	// step 3: 更新ValueObj，提升value，同时设置ThreadObj为null：
 	//         atomic: (value, ThreadObj)->(value+1, null)完成收尾动作                                                          //此时value值回到了没有被线程锚定的状态，也可以看做step1之前的状态。
-	private static ValueObj help(int helpIndex) {
+	private static ValueObj help(long helpIndex) {
 		helpIndex = helpIndex % N;
 	    ThreadObj helpObj = getThreadObj(helpIndex);
 	    ThreadObj.WrapperObj wrapperObj;
@@ -217,7 +217,7 @@ public class WaitFreeAtomic {
 		StateObj myState = states[index];
 		//前进一步，每assistStep，尝试一个帮助。
 		if((++myState.steps) % myState.assistStep == 0){
-		    int helpThread = myState.index;
+		    long helpThread = myState.index;
 		    help(helpThread);
 			//下一个协助的对象。
 			++myState.index;
