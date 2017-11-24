@@ -30,7 +30,7 @@ public class WaitFreeAtomic {
 					}
 					
 					for(int j = 0; j < loops; ++j)
-						ints[syncFetchAndAddOne(threadId)] = 1;
+						ints[getAndIncrement(threadId)] = 1;
 				}
 			}).start();
 		}
@@ -213,7 +213,7 @@ public class WaitFreeAtomic {
 		return valueObj_;
 	}
 	
-	public static int syncFetchAndAddOne(int index) {
+	public static int getAndIncrement(int index) {
 		StateObj myState = states[index];
 		//前进一步，每assistStep，尝试一个帮助。
 		if((++myState.steps) % myState.assistStep == 0){
