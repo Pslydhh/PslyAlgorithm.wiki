@@ -41,7 +41,7 @@ public class WaitFreeAtomic {
 		System.out.println(valueObj.value);
 		for(int j = 0; j < N * loops; ++j) {
 			if(ints[j] != 1)
-				System.out.println(j + " " + ints[j]);
+				System.out.println(j + " " + ints[j] + " wrong!");
 		}
 		System.out.println("over");
 		System.out.println("\ntimes: " + ((System.currentTimeMillis() - start) / 1000.0) + " seconds");
@@ -171,7 +171,7 @@ public class WaitFreeAtomic {
 		ValueObj valueObj_ = valueObj;
 		while(!(wrapperObj = helpObj.wrapperObj).isFinish) {
 			ThreadObj threadObj;
-/*			ValueObj valueObj_ = valueObj;*/
+			/*ValueObj valueObj_ = valueObj;*/
 			if((threadObj = valueObj_.threadObj) == null) {
 				ValueObj intermediateObj = new ValueObj(valueObj_.value, helpObj);
 				//step1
